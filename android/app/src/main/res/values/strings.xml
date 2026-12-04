@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hey I am Here</string>
+    <string name="title_activity_main">Hey I am Here</string>
+    <string name="package_name">io.github.nehatanna09.bloom</string>
+    <string name="custom_url_scheme">io.github.nehatanna09.bloom</string>
+</resources>

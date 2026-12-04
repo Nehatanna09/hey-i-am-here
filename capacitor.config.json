@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.nehatanna09.bloom",
+  "appName": "Hey I am Here",
+  "webDir": "www",
+  "backgroundColor": "#f7fbff",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
