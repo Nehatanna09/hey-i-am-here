@@ -20,6 +20,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f7fbff,#0d1622);--card:light-dark(#ffffff,#15212f);--ink:light-dark(#11304d,#e3eefa);--mute:light-dark(#587089,#a3b6ca);--line:light-dark(#dbe8f5,#25374b);--leaf:light-dark(#2f9e5b,#5fd08f);--leaf2:light-dark(#e6f3ff,#1a2d42);--coral:light-dark(#1971c2,#1c7ed6);--coral2:light-dark(#ffe9ef,#3c2430);--sun:light-dark(#ffd43b,#e9c13a);--sun2:light-dark(#fff7d6,#3a3218);--sky2:light-dark(#dcefff,#183049);--lav2:light-dark(#eef3ff,#212a45);--blue:light-dark(#339af0,#4dabf7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .app{max-width:620px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
@@ -160,6 +161,15 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .confetti{position:fixed;left:50%;top:42%;z-index:60;pointer-events:none;font-size:22px;animation:fly 1.3s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes fly{0%{transform:translate(-50%,0) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sky i,.hemo,.confetti{animation:none}.confetti{display:none}}
+#welcome[data-page="1"] #wStep1,#welcome[data-page="1"] #wStep2{display:none}
+#welcome[data-page="2"] #budSay,#welcome[data-page="2"] #bud,#welcome[data-page="2"] #wTitle,#welcome[data-page="2"] #wSub{display:none}
+#welcome[data-page="2"] #wStep1,#welcome[data-page="3"] #wStep2{animation:in .4s ease}
+#welcome[data-page="3"] #wTitle,#welcome[data-page="3"] #wSub{display:none}
+#welcome[data-page="3"] .bud{width:min(130px,34vw)}
+#welcome:not([data-page="1"]) #wTap{display:none}
+#welcome[data-page="1"]{cursor:pointer}
+.wtap{font-size:13px;color:var(--mute);margin:6px 0 0;animation:fadeb 1.6s ease-in-out infinite alternate}
+@keyframes fadeb{from{opacity:.35}to{opacity:1}}
 .stepbox{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
 .stepbox input[type=checkbox]{width:28px;height:28px;accent-color:var(--leaf);flex:none}
 /* puzzles */
@@ -352,6 +362,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
     <div class="bud" id="bud"><img src="mascot.webp" alt="Your little jelly friend, waving hello" width="512" height="512"><span class="budfx" id="budFx" aria-hidden="true"></span></div>
     <h2 id="wTitle" class="wt"></h2>
     <p class="sub" id="wSub" style="margin-bottom:22px"></p>
+    <p class="wtap" id="wTap">Tap anywhere to continue</p>
     <div id="wStep1">
       <p class="wq">How is your mood right now?</p>
       <div class="emo" id="emo" role="group" aria-label="Choose your mood"></div>
@@ -648,23 +659,27 @@ const CHEER=['You\'ve got this! 🌟','I believe in you!','One small step at a t
 const EMO={great:'😄',good:'🙂',okay:'😐',low:'😔',stressed:'😣',tired:'😴'};
 const ASK={great:"Yay! What's making today feel so good?",good:"Nice! What's on your mind today?",okay:"What's on your mind right now?",low:"I'm here for you. Do you want to tell me what's going on?",stressed:"That sounds heavy. What's stressing you right now?",tired:"What's been draining your energy?"};
 const W=$('#welcome');
-function openWelcome(){const h=new Date().getHours();
+function openWelcome(page){const h=new Date().getHours();
   $('#wTitle').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+'! 🌱';
   $('#wSub').textContent=GREETS[dayNum%GREETS.length];setBud('happy',"Hey, I am here! How are you today?");
   $('#emo').innerHTML=MOODS.map(([k,l])=>`<button data-e="${k}"><span aria-hidden="true">${EMO[k]}</span>${l}</button>`).join('');
   $('#wStep1').hidden=false;$('#wStep2').hidden=true;$('#wIn').value='';$('#wOut').hidden=true;$('#wHelp').hidden=true;$('#wActs').hidden=true;
-  W.hidden=false;document.body.style.overflow='hidden'}
+  W.dataset.page=page||'1';W.hidden=false;document.body.style.overflow='hidden';
+  clearTimeout(openWelcome.t);if(W.dataset.page==='1')openWelcome.t=setTimeout(helloDone,3200)}
+function helloDone(){clearTimeout(openWelcome.t);if(W.hidden||W.dataset.page!=='1')return;
+  if(S.moods[TODAY])closeWelcome();else W.dataset.page='2'}
+W.addEventListener('click',()=>{if(W.dataset.page==='1')helloDone()});
 function closeWelcome(){W.hidden=true;document.body.style.overflow='';location.hash='#today';route();drawToday();drawMood()}
 const GREETS=['So glad you are here today.','A fresh new day is waiting for you.','You showed up. That already counts.','Today is a good day to grow a little.','Welcome back. Your plant missed you.','Every day is a chance to begin again.','Let\'s make today a gentle, good one.'];
 $('#emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const k=b.dataset.e;S.moods[TODAY]=k;save();if(!doneToday().includes('mood')){S.days[TODAY]=[...doneToday(),'mood'];save()}
-  $('#wPicked').textContent=EMO[k];setBud(BUDX[k],BUDSAY[k]);$('#wQ2').textContent=ASK[k];$('#wStep1').hidden=true;$('#wStep2').hidden=false;$('#wIn').focus()});
+  $('#wPicked').textContent=EMO[k];setBud(BUDX[k],BUDSAY[k]);$('#wQ2').textContent=ASK[k];$('#wStep1').hidden=true;$('#wStep2').hidden=false;W.dataset.page='3';$('#wIn').focus()});
 $('#wGo').addEventListener('click',async()=>{const text=$('#wIn').value.trim();if(!text){toast('Write a few words first');return}
   $('#wGo').disabled=true;$('#wActs').hidden=true;setBud('thinking','Hmm, let me think of something kind…');await kindReply(text,$('#wOut'),$('#wHelp'));setBud(CRISIS.test(text)?'caring':'excited',CRISIS.test(text)?'You matter so much. Please reach out now. 💚':CHEER[Math.floor(Math.random()*CHEER.length)]);$('#wGo').disabled=false;$('#wActs').hidden=false});
 $('#wSave').addEventListener('click',()=>{const t=$('#wIn').value.trim();if(!t)return;saveTalk(t,lastReply);$('#wSave').disabled=true;$('#wSave').textContent='Saved ✓'});
 $('#wDone').addEventListener('click',closeWelcome);
 $('#wSkip').addEventListener('click',closeWelcome);
 $('#wLater').addEventListener('click',closeWelcome);
-$('#checkin').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave').textContent='Save to my journal';openWelcome()});
+$('#checkin').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave').textContent='Save to my journal';openWelcome('2')});
 
 /* ---------- In the Android app: hand over to Hey I am Here in Claude for a full reply ---------- */
 const BLOOM_IN_CLAUDE='https://claude.ai/artifact/K9cHeczWiYMSwvSgQnbNVJ';
@@ -676,7 +691,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.askclaude
 
 /* ---------- Tap the jelly friend to check in ---------- */
 $('#budMini').setAttribute('role','button');$('#budMini').setAttribute('tabindex','0');$('#budMini').setAttribute('aria-label','Open my check-in');$('#budMini').removeAttribute('aria-hidden');
-$('#budMini').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave').textContent='Save to my journal';openWelcome()});
+$('#budMini').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave').textContent='Save to my journal';openWelcome('2')});
 
 /* ---------- Drafts: writing is never lost on refresh ---------- */
 const DRAFT_IDS=['jIn','kindIn','tIn','affIn'];
@@ -706,7 +721,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Dat
 
 /* start */
 showPrompt();drawToday();drawMood();drawAff();drawWoop();drawJournal();route();
-if(!S.moods[TODAY])openWelcome();
+openWelcome('1');
 }
 </script>
 </body>
