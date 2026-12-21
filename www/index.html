@@ -134,6 +134,32 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--mute);margin-bottom:12px
 @media(prefers-reduced-motion:reduce){.bud,.bud .wave,.bud .blink,.bud .spark,.bsay{animation:none}}
 .ptr{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-80px);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;box-shadow:0 8px 20px -10px rgba(25,80,140,.5);z-index:45;transition:transform .2s ease;pointer-events:none}
 .ptr.pull{transition:none}
+/* creative layer: drifting sky, bubbly cards, floating nav, confetti */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,var(--sky2) 0%,var(--bg) 38%)}
+.sky i{position:absolute;display:block;width:var(--w);height:calc(var(--w)*.42);top:var(--t);left:-30%;background:#fff;border-radius:999px;opacity:var(--o,.75);animation:drift var(--d) linear infinite;animation-delay:var(--dl)}
+.sky i::before,.sky i::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.sky i::before{width:55%;height:120%;left:15%;bottom:30%}.sky i::after{width:40%;height:95%;right:14%;bottom:35%}
+@keyframes drift{to{transform:translateX(170vw)}}
+:root[data-theme=dark] .sky i{opacity:.06}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sky i{opacity:.06}}
+.app{position:relative;z-index:1}
+.card{position:relative;overflow:hidden;border-radius:28px}
+.card::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-50px;top:-60px;background:var(--sky2);opacity:.7;pointer-events:none}
+.card::after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;left:-26px;bottom:-30px;background:var(--sun2);opacity:.8;pointer-events:none}
+.card>*{position:relative;z-index:1}
+.hemo{display:inline-block;margin-right:2px;animation:wig 3s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes wig{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}95%{transform:rotate(10deg)}}
+nav.tabs{bottom:calc(10px + env(safe-area-inset-bottom));width:min(600px,calc(100% - 20px));border-radius:28px;padding:6px;box-shadow:0 14px 34px -14px rgba(25,80,140,.55)}
+nav.tabs a{transition:background .25s,color .25s,transform .25s}
+nav.tabs a[aria-current=page]{background:var(--coral)!important;color:#fff!important;transform:translateY(-4px);box-shadow:0 8px 16px -8px var(--coral)}
+nav.tabs a[aria-current=page] svg{animation:hop2 .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop2{0%{transform:translateY(4px) scale(.8)}100%{transform:none}}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.budmini{cursor:pointer;transition:transform .2s}.budmini:active{transform:scale(.9)}
+.moods .me{font-size:30px;line-height:1;transition:transform .2s}
+.moods button:active .me,.moods button[aria-pressed=true] .me{transform:scale(1.18)}
+.confetti{position:fixed;left:50%;top:42%;z-index:60;pointer-events:none;font-size:22px;animation:fly 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(-50%,0) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sky i,.hemo,.confetti{animation:none}.confetti{display:none}}
 .stepbox{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
 .stepbox input[type=checkbox]{width:28px;height:28px;accent-color:var(--leaf);flex:none}
 /* puzzles */
@@ -172,6 +198,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><i style="--w:130px;--t:8%;--d:70s;--dl:-10s"></i><i style="--w:90px;--t:22%;--d:95s;--dl:-60s;--o:.6"></i><i style="--w:160px;--t:48%;--d:120s;--dl:-30s;--o:.5"></i><i style="--w:70px;--t:70%;--d:85s;--dl:-45s;--o:.55"></i></div>
 <div class="app">
   <header class="top">
     <div><div class="hi" id="hello"></div><h1 id="title">Today</h1></div>
@@ -189,11 +216,11 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       </div>
     </div>
     <div class="card" style="margin-top:16px">
-      <h2>Today's five</h2>
+      <h2><span class="hemo" aria-hidden="true">🌱</span> Today's five</h2>
       <ul class="checks" id="checks"></ul>
     </div>
     <div class="card" id="moodcard">
-      <h2>How are you feeling?</h2>
+      <h2><span class="hemo" aria-hidden="true">💭</span> How are you feeling?</h2>
       <p class="sub">Tap the one closest to right now.</p>
       <div class="moods" id="moods" role="group" aria-label="Mood"></div>
       <div class="tip" id="tip" hidden></div>
@@ -201,7 +228,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       <button class="soft" id="checkin" style="margin-top:12px;min-height:38px;font-size:14px">Open my morning check-in</button>
     </div>
     <div class="card" id="talk">
-      <h2>Talk it out</h2>
+      <h2><span class="hemo" aria-hidden="true">🗣️</span> Talk it out</h2>
       <p class="sub">Write what's on your mind right now. You'll get a kind reply that lifts you up and points you back to your dreams.</p>
       <textarea id="tIn" maxlength="1500" placeholder="Right now I feel…" aria-label="How you feel right now"></textarea>
       <div class="row" style="margin-top:10px"><button id="tGo" class="coral">Lift my mood</button><button id="tAgain" class="soft" hidden>Start again</button></div>
@@ -215,18 +242,18 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
   <!-- AFFIRM -->
   <section class="screen" id="affirm">
     <div class="card">
-      <h2>Today's affirmations</h2>
+      <h2><span class="hemo" aria-hidden="true">✨</span> Today's affirmations</h2>
       <p class="sub">Read each one slowly and say it out loud, like you mean it. Then tap "I said it".</p>
       <ul class="aff" id="affToday"></ul>
     </div>
     <div class="card">
-      <h2>My own affirmations</h2>
+      <h2><span class="hemo" aria-hidden="true">📝</span> My own affirmations</h2>
       <p class="sub">Write them in the present tense: "I am…", "I can…", "I choose…".</p>
       <form id="affForm" class="row" style="flex-wrap:nowrap"><input id="affIn" maxlength="140" placeholder="I am…" aria-label="New affirmation"><button>Add</button></form>
       <ul class="aff mine" id="affMine" style="margin-top:12px"></ul>
     </div>
     <div class="card" id="kind">
-      <h2>A kind note to yourself</h2>
+      <h2><span class="hemo" aria-hidden="true">💌</span> A kind note to yourself</h2>
       <p class="sub" id="kindPrompt"></p>
       <textarea id="kindIn" maxlength="2000" placeholder="Dear me…" aria-label="Kind note to yourself"></textarea>
       <div class="row" style="margin-top:10px"><button id="kindSave" class="coral">Save to my journal</button></div>
@@ -236,7 +263,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
   <!-- DREAM -->
   <section class="screen" id="dream">
     <div class="card">
-      <h2>Dream pictures</h2>
+      <h2><span class="hemo" aria-hidden="true">🖼️</span> Dream pictures</h2>
       <p class="sub">Pin pictures of the life you're working toward, like your dream car, home or holiday. Add your own photos, or pin a picture below.</p>
       <div class="pics" id="pics"></div>
       <label class="btn" for="picIn">Add my own photo</label><input type="file" id="picIn" accept="image/*" hidden>
@@ -244,7 +271,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       <div class="artpick" id="artPick"></div>
     </div>
     <div class="card">
-      <h2>Today's tiny step</h2>
+      <h2><span class="hemo" aria-hidden="true">👣</span> Today's tiny step</h2>
       <p class="sub">One small action toward your dreams. Small enough to do today.</p>
       <div class="stepbox"><input type="checkbox" id="stepDone" aria-label="Mark today's step as done"><input id="stepIn" maxlength="140" placeholder="e.g. Read 5 pages, send one email" aria-label="Today's tiny step" style="border:0;background:transparent;padding:6px 0"></div>
       <p class="sugg-h">Need an idea? Tap one</p>
@@ -252,12 +279,12 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       <button class="soft" id="stepMore" style="margin-top:8px;min-height:36px;font-size:13px">Show other ideas</button>
     </div>
     <div class="card">
-      <h2>My vision board</h2>
+      <h2><span class="hemo" aria-hidden="true">🌈</span> My vision board</h2>
       <p class="sub">Picture your life when it's going really well. Write what you see. It saves as you type.</p>
       <div class="vision" id="vision"></div>
     </div>
     <div class="card">
-      <h2>Make a WOOP plan</h2>
+      <h2><span class="hemo" aria-hidden="true">🎯</span> Make a WOOP plan</h2>
       <p class="sub">Dreaming is the start; planning for the hard parts makes it real. Psychologist Gabriele Oettingen's research found this works better than positive thinking alone.</p>
       <p class="sugg-h" style="margin:0 0 6px">Start from an example, then make it yours</p>
       <div class="sugg" id="woopSugg" style="margin:0 0 14px"></div>
@@ -281,7 +308,7 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       <div class="spread" style="margin-top:10px"><button id="jNew" class="soft">Different question</button><button id="jSave" class="coral">Save entry</button></div>
     </div>
     <div class="card">
-      <h2>My journal</h2>
+      <h2><span class="hemo" aria-hidden="true">📖</span> My journal</h2>
       <p class="sub">Kept privately on this device.</p>
       <ul class="entries" id="jList"></ul>
     </div>
@@ -295,21 +322,21 @@ nav.tabs a[aria-current=page]{color:var(--coral);background:var(--sky2)}
       <button data-p="slide" aria-pressed="false">Slide tiles</button>
     </div>
     <div class="card" data-pp="word">
-      <h2>Word unscramble</h2>
+      <h2><span class="hemo" aria-hidden="true">🔤</span> Word unscramble</h2>
       <p class="sub">Tap the letters in order to spell a happy word.</p>
       <div class="slots" id="wSlots" aria-live="polite"></div>
       <div class="tiles" id="wTiles"></div>
       <div class="row" style="justify-content:center"><button class="soft" id="wClear">Clear</button><button class="soft" id="wHint">Hint</button><button id="wNext">New word</button></div>
     </div>
     <div class="card" data-pp="sudoku" hidden>
-      <h2>Mini sudoku</h2>
+      <h2><span class="hemo" aria-hidden="true">🔢</span> Mini sudoku</h2>
       <p class="sub">Fill the grid so every row, column and 2×2 box has 1, 2, 3 and 4.</p>
       <div class="sud" id="sGrid"></div>
       <div class="pad" id="sPad"></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button id="sNew">New puzzle</button></div>
     </div>
     <div class="card" data-pp="slide" hidden>
-      <h2>Slide tiles</h2>
+      <h2><span class="hemo" aria-hidden="true">🧩</span> Slide tiles</h2>
       <p class="sub">Slide the tiles into order, 1 to 8, with the gap at the end.</p>
       <p class="pinfo" id="tMoves">0 moves</p>
       <div class="slide" id="tGrid"></div>
@@ -369,7 +396,8 @@ let S={days:{},moods:{},said:{},myAff:[],journal:[],vision:{},woop:[],step:{},so
 try{const raw=localStorage.getItem('bloom');if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
 const save=()=>{try{localStorage.setItem('bloom',JSON.stringify(S))}catch(e){}};
 const doneToday=()=>S.days[TODAY]||[];
-function mark(k){const d=doneToday();if(d.includes(k))return;S.days[TODAY]=[...d,k];save();drawToday();
+function burst(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=['✨','💖','🌟','🌸','💙','🎉'];for(let i=0;i<n;i++){const c=document.createElement('span');c.className='confetti';c.textContent=E[i%E.length];const a=Math.random()*Math.PI*2,r=90+Math.random()*160;c.style.setProperty('--dx',Math.cos(a)*r+'px');c.style.setProperty('--dy',Math.sin(a)*r-60+'px');c.style.setProperty('--r',(Math.random()*120-60)+'deg');c.style.animationDelay=(Math.random()*.15)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),1600)}}
+function mark(k){const d=doneToday();if(d.includes(k))return;S.days[TODAY]=[...d,k];save();drawToday();burst(S.days[TODAY].length>=5?32:12);
   const n=S.days[TODAY].length;toast(n>=5?'All five! Your plant is blooming':'Your plant grew a new leaf')}
 
 /* greeting */
@@ -420,7 +448,7 @@ const MOODS=[
  ['tired','Tired','M17 26 q7 3 14 0','#ffd8a8','Rest is part of growing too. Make today\'s step a very small one.','#dream','Choose a small step']];
 const face=(m,col)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${col}"/>${m==='tired'?'<path d="M14 18 h7 M27 18 h7" stroke="#163322" stroke-width="2.5" stroke-linecap="round"/>':'<circle cx="17" cy="18" r="2.6" fill="#163322"/><circle cx="31" cy="18" r="2.6" fill="#163322"/>'}<path d="${MOODS.find(x=>x[0]===m)[2]}" stroke="#163322" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function drawMood(){const cur=S.moods[TODAY];
-  $('#moods').innerHTML=MOODS.map(([k,l,,c])=>`<button data-m="${k}" aria-pressed="${cur===k}">${face(k,c)}${l}</button>`).join('');
+  $('#moods').innerHTML=MOODS.map(([k,l])=>`<button data-m="${k}" aria-pressed="${cur===k}"><span class="me" aria-hidden="true">${EMO[k]}</span>${l}</button>`).join('');
   const m=MOODS.find(x=>x[0]===cur),tip=$('#tip');
   if(m){tip.hidden=false;tip.innerHTML=`<div>${esc(m[4])}</div><a class="btn" href="${m[5]}" style="margin-top:10px;min-height:40px">${esc(m[6])}</a>`}else tip.hidden=true;
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
@@ -646,6 +674,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.askclaude
   if(t){try{await navigator.clipboard.writeText(t);toast('Your words are copied. Paste them into Talk it out')}catch(err){toast('Opening Hey I am Here in Claude…')}}
   setTimeout(()=>{location.href=BLOOM_IN_CLAUDE},t?900:0)});
 
+/* ---------- Tap the jelly friend to check in ---------- */
+$('#budMini').setAttribute('role','button');$('#budMini').setAttribute('tabindex','0');$('#budMini').setAttribute('aria-label','Open my check-in');$('#budMini').removeAttribute('aria-hidden');
+$('#budMini').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave').textContent='Save to my journal';openWelcome()});
+
+/* ---------- Drafts: writing is never lost on refresh ---------- */
+const DRAFT_IDS=['jIn','kindIn','tIn','affIn'];
+function saveDrafts(){const d={};DRAFT_IDS.forEach(id=>{const v=$('#'+id).value;if(v.trim())d[id]=v});try{localStorage.setItem('bloomDrafts',JSON.stringify(d))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('bloomDrafts')||'{}');DRAFT_IDS.forEach(id=>{if(d[id]&&!$('#'+id).value)$('#'+id).value=d[id]})}catch(e){}
+DRAFT_IDS.forEach(id=>$('#'+id).addEventListener('input',()=>{clearTimeout(saveDrafts.h);saveDrafts.h=setTimeout(saveDrafts,400)}));
+const typing=()=>{const a=document.activeElement;return !!a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)};
+
 /* ---------- Phone app: back button and pull to refresh ---------- */
 const STANDALONE=!!window.Capacitor||/\.github\.io$/.test(location.hostname);
 const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
@@ -655,11 +694,15 @@ if(CapApp){CapApp.addListener('backButton',()=>{
   if(v&&v!=='today'){location.hash='#today';return}
   CapApp.exitApp()})}
 if(STANDALONE){const ptr=$('#ptr');let y0=null,dy=0;
-  addEventListener('touchstart',e=>{const t=e.target;y0=(scrollY<=0&&W.hidden&&!t.closest('textarea,input,canvas,.sud,.slide,.tiles'))?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener('touchstart',e=>{const t=e.target;y0=(scrollY<=0&&W.hidden&&!typing()&&!t.closest('textarea,input,canvas,.sud,.slide,.tiles'))?e.touches[0].clientY:null;dy=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ptr.style.transform='';return}
     ptr.classList.add('pull');ptr.style.transform=`translate(-50%,${Math.min(dy*.6,70)-80}px)`;ptr.textContent=dy>110?'↻ Release to refresh':'↓ Pull to refresh'},{passive:true});
   addEventListener('touchend',()=>{if(y0===null)return;ptr.classList.remove('pull');
-    if(dy>110){ptr.textContent='Refreshing…';ptr.style.transform='translate(-50%,0)';setTimeout(()=>location.reload(),350)}else ptr.style.transform='';y0=null;dy=0})}
+    if(dy>110){ptr.textContent='Refreshing…';ptr.style.transform='translate(-50%,0)';saveDrafts();setTimeout(()=>location.reload(),350)}else ptr.style.transform='';y0=null;dy=0})}
+
+/* refresh when you come back to the app (your drafts are kept) */
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();saveDrafts()}else if(STANDALONE&&awayAt&&Date.now()-awayAt>15000){saveDrafts();location.reload()}});
 
 /* start */
 showPrompt();drawToday();drawMood();drawAff();drawWoop();drawJournal();route();
