@@ -665,7 +665,11 @@ function openWelcome(page){const h=new Date().getHours();
   $('#emo').innerHTML=MOODS.map(([k,l])=>`<button data-e="${k}"><span aria-hidden="true">${EMO[k]}</span>${l}</button>`).join('');
   $('#wStep1').hidden=false;$('#wStep2').hidden=true;$('#wIn').value='';$('#wOut').hidden=true;$('#wHelp').hidden=true;$('#wActs').hidden=true;
   W.dataset.page=page||'1';W.hidden=false;document.body.style.overflow='hidden';
-  clearTimeout(openWelcome.t);if(W.dataset.page==='1')openWelcome.t=setTimeout(helloDone,3200)}
+  clearTimeout(openWelcome.t);if(W.dataset.page==='1')whenSeen(()=>{if(!W.hidden&&W.dataset.page==='1'){clearTimeout(openWelcome.t);openWelcome.t=setTimeout(helloDone,4000)}})}
+/* start the greeting timer only once the page is really on screen */
+function whenSeen(fn){const go=()=>requestAnimationFrame(()=>requestAnimationFrame(fn));
+  const vis=()=>{if(document.visibilityState==='visible')go();else document.addEventListener('visibilitychange',function v(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',v);go()}})};
+  Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(vis,vis)}
 function helloDone(){clearTimeout(openWelcome.t);if(W.hidden||W.dataset.page!=='1')return;
   if(S.moods[TODAY])closeWelcome();else W.dataset.page='2'}
 W.addEventListener('click',()=>{if(W.dataset.page==='1')helloDone()});
