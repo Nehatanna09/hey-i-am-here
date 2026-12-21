@@ -637,7 +637,7 @@ $('#checkin').addEventListener('click',()=>{$('#wSave').disabled=false;$('#wSave
 
 /* ---------- In the Android app: hand over to Hey I am Here in Claude for a full reply ---------- */
 const BLOOM_IN_CLAUDE='https://claude.ai/artifact/K9cHeczWiYMSwvSgQnbNVJ';
-if(window.Capacitor){$$('.askclaude').forEach(b=>b.hidden=false)}
+if(window.Capacitor||/\.github\.io$/.test(location.hostname)){$$('.askclaude').forEach(b=>b.hidden=false)}
 document.addEventListener('click',async e=>{const b=e.target.closest('.askclaude');if(!b)return;
   const t=($('#'+b.dataset.from).value||'').trim();
   if(t){try{await navigator.clipboard.writeText(t);toast('Your words are copied. Paste them into Talk it out')}catch(err){toast('Opening Hey I am Here in Claude…')}}

@@ -9,6 +9,10 @@ asks how you feel. Five small acts of care grow a plant on your windowsill:
 - **Journal:** a new question each day, with your entries kept on your phone
 - **Puzzles:** word unscramble, mini sudoku and slide tiles
 
+## Use it on the web
+
+Open **https://nehatanna09.github.io/hey-i-am-here/** on any phone or computer.
+
 ## Install it on your phone
 
 1. On your Android phone, open this repository's **Releases** page and tap **Hey I am Here (latest)**.
